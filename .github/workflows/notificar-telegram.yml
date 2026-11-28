@@ -1,51 +1,51 @@
-name: Notificar ofertas nuevas por Telegram
+# name: Notificar ofertas nuevas por Telegram
 
-on:
-  schedule:
-    - cron: '17,47 * * * *'
-  workflow_dispatch:
-    inputs:
-      test_telegram:
-        description: Enviar un mensaje de prueba (no modifica el historial)
-        required: false
-        default: false
-        type: boolean
+# on:
+#   schedule:
+#     - cron: '17,47 * * * *'
+#   workflow_dispatch:
+#     inputs:
+#       test_telegram:
+#         description: Enviar un mensaje de prueba (no modifica el historial)
+#         required: false
+#         default: false
+#         type: boolean
 
-permissions:
-  contents: write
+# permissions:
+#   contents: write
 
-concurrency:
-  group: telegram-notificaciones-${{ github.ref }}
-  cancel-in-progress: false
+# concurrency:
+#   group: telegram-notificaciones-${{ github.ref }}
+#   cancel-in-progress: false
 
-jobs:
-  notificar:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Obtener el repositorio
-        uses: actions/checkout@v5
+# jobs:
+#   notificar:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Obtener el repositorio
+#         uses: actions/checkout@v5
 
-      - name: Configurar Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 24
+#       - name: Configurar Node.js
+#         uses: actions/setup-node@v5
+#         with:
+#           node-version: 24
 
-      - name: Comprobar ofertas y notificar
-        run: node notificar-telegram.js
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TELEGRAM_TEST: ${{ inputs.test_telegram }}
+#       - name: Comprobar ofertas y notificar
+#         run: node notificar-telegram.js
+#         env:
+#           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+#           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+#           TELEGRAM_TEST: ${{ inputs.test_telegram }}
 
-      - name: Guardar el historial de notificaciones
-        if: always()
-        run: |
-          git add notificaciones-enviadas.json
-          if git diff --cached --quiet; then
-            echo "El historial no ha cambiado."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: update Telegram notification history"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+#       - name: Guardar el historial de notificaciones
+#         if: always()
+#         run: |
+#           git add notificaciones-enviadas.json
+#           if git diff --cached --quiet; then
+#             echo "El historial no ha cambiado."
+#             exit 0
+#           fi
+#           git config user.name "github-actions[bot]"
+#           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+#           git commit -m "chore: update Telegram notification history"
+#           git push origin "HEAD:${GITHUB_REF_NAME}"
